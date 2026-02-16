@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tracking Website</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        input, button { margin: 5px; padding: 8px; }
+        ul { list-style-type: none; padding: 0; }
+        li { margin: 10px 0; }
+        .completed { text-decoration: line-through; color: gray; }
+    </style>
+</head>
+<body>
+    <h1>My Personal Tracker</h1>
+    <p>Add items to track (e.g., habits, goals, or tasks):</p>
+    <input type="text" id="itemInput" placeholder="Enter item to track">
+    <button onclick="addItem()">Add Item</button>
+    <ul id="itemList"></ul>
+
+    <script>
+        let items = JSON.parse(localStorage.getItem('trackedItems')) || [];
+
+        function renderItems() {
+            const list = document.getElementById('itemList');
+            list.innerHTML = '';
+            items.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span class="${item.completed ? 'completed' : ''}">${item.text}</span>
+                    <button onclick="toggleComplete(${index})">${item.completed ? 'Undo' : 'Complete'}</button>
+                    <button onclick="deleteItem(${index})">Delete</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function addItem() {
+            const input = document.getElementById('itemInput');
+            if (input.value.trim()) {
+                items.push({ text: input.value, completed: false });
+                input.value = '';
+                saveItems();
+                renderItems();
+            }
+        }
+
+        function toggleComplete(index) {
+            items[index].completed = !items[index].completed;
+            saveItems();
+            renderItems();
+        }
+
+        function deleteItem(index) {
+            items.splice(index, 1);
+            saveItems();
+            renderItems();
+        }
+
+        function saveItems() {
+            localStorage.setItem('trackedItems', JSON.stringify(items));
+        }
+
+        renderItems();
+    </script>
+</body>
+</html>
